@@ -42,7 +42,8 @@ namespace Easy3D
 		float r1;
 		float r2;
 	};
-
+	
+	
 
 	union ColorRGBA
 	{
@@ -61,6 +62,14 @@ namespace Easy3D
 				uint8_t(min(255, G * scalar)),
 				uint8_t(min(255, B * scalar)),A);
 		};
+		ColorRGBA operator+(const ColorRGBA& other)const
+		{
+			return ColorRGBA(uint8_t(min(255, R + other.R)),
+				uint8_t(min(255, G + other.G)),
+				uint8_t(min(255, B + other.B)),
+				uint8_t(min(255, A + other.A)));
+		}
+
 	};
 
 	struct Light {
@@ -97,10 +106,12 @@ namespace Easy3D
 
 	struct Sqhere
 	{
-		Sqhere(Vector3D c = { 0,0,0 }, float r = 0, int s = 0, ColorRGBA col = {0,0,0,0}) : center(c), radius(r), specular(s), color(col) {}
+		Sqhere(Vector3D c = { 0,0,0 }, float r = 0, int s = 0,float rf = 0, ColorRGBA col = {0,0,0,0}) : center(c), 
+			radius(r), specular(s), reflect(rf), color(col) {}
 		Vector3D center;
 		float radius;
 		int specular; //¾µ·´ÏµÊý
+		float reflect;
 		ColorRGBA color;
 	};
 
@@ -121,12 +132,24 @@ namespace Easy3D
 		void* pixels;
 	};
 
+
+	struct CloseRootAndSqhere
+	{
+		CloseRootAndSqhere(float t = 0, Sqhere s = Sqhere()) : t(t), s(s) {}
+		float t;
+		Sqhere s;
+	};
+
 	class Sence
 	{
 	public:
 		Sence();
-		Easy3D::ColorRGBA traceRay(Vector3D origin, const Vector3D& direction, float t_min, float t_max);
+		Easy3D::ColorRGBA traceRay(const Vector3D& origin, const Vector3D& direction, float t_min, float t_max,int raytraceDepth);
 		float computeLight(const Vector3D& pix ,const int specular,const Vector3D& D, const Vector3D& normalVector);
+
+	private:
+		CloseRootAndSqhere closeSqereAndt(const Vector3D& origin, const Vector3D& direction,float t_min, float t_max);
+
 	public:
 		std::vector<Sqhere> spheres;
 		std::vector<Light> lights;
@@ -154,7 +177,8 @@ namespace Easy3D
 	Vector3D normalize(const Vector3D& v);
 	float dot(const Vector3D& a, const Vector3D& b);
 	Vector3D cross(const Vector3D& a, const Vector3D& b);
-	Root2 SolvingQuadraticEquations(float a,float b,float c);
+	Root2 solvingQuadraticEquations(float a,float b,float c);
+	Vector3D reflectRey(const Vector3D& L, const Vector3D& N);
 
 
 }
